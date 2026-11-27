@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket Counter – Answer to Sell | DSA Mini Project Game</title>
+  <meta name="description" content="A fully functional web-based Data Structures and Algorithms (DSA) mini project game demonstrating FIFO Queue concepts at a cinema ticket counter.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Theater Background Lights -->
+  <div class="theater-glow glow-1"></div>
+  <div class="theater-glow glow-2"></div>
+  <div class="theater-curtain left-curtain"></div>
+  <div class="theater-curtain right-curtain"></div>
+
+  <!-- Confetti Canvas for Victory -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="game-wrapper">
+    <!-- ==============================================
+         SCREEN 1: HOME / WELCOME SCREEN
+         ============================================== -->
+    <section id="screen-home" class="screen active">
+      <div class="marquee-board">
+        <div class="marquee-lights-top"></div>
+        <div class="marquee-content">
+          <div class="cinema-tag">⭐ GRAND THEATRE BOX OFFICE ⭐</div>
+          <h1 class="main-title">
+            <span class="gold-text">Ticket Counter</span>
+            <span class="sub-title">Answer to Sell</span>
+          </h1>
+          <p class="tagline">A Data Structures &amp; Algorithms (DSA) Queue Arcade Game</p>
+        </div>
+        <div class="marquee-lights-bottom"></div>
+      </div>
+
+      <div class="home-booth-illustration">
+        <div class="booth-roof">
+          <span class="booth-neon">TICKETS</span>
+        </div>
+        <div class="booth-window">
+          <div class="booth-clerk">
+            <span class="clerk-avatar">👨‍💼</span>
+            <span class="clerk-name">Ticket Master (You)</span>
+          </div>
+          <div class="booth-mic"></div>
+          <div class="booth-slot">
+            <span class="slot-text">TICKETS HERE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button id="btn-play-game" class="btn btn-primary btn-sparkle" aria-label="Play Game">
+          <span class="btn-icon">🎬</span>
+          <span class="btn-text">PLAY GAME</span>
+        </button>
+        <button id="btn-how-to-play" class="btn btn-secondary" aria-label="How to Play">
+          <span class="btn-icon">📖</span>
+          <span class="btn-text">HOW TO PLAY</span>
+        </button>
+      </div>
+
+      <div class="home-features-preview">
+        <div class="feature-chip">
+          <span class="chip-icon">🔄</span>
+          <span>FIFO Queue Demonstration</span>
+        </div>
+        <div class="feature-chip">
+          <span class="chip-icon">🧠</span>
+          <span>25+ Curated DSA Questions</span>
+        </div>
+        <div class="feature-chip">
+          <span class="chip-icon">⚡</span>
+          <span>Interactive Anger &amp; Life System</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================
+         SCREEN 2: MAIN GAME ARENA
+         ============================================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top Navigation & Scoreboard -->
+      <header class="scoreboard-bar">
+        <div class="score-card score-stat">
+          <span class="stat-icon">🏆</span>
+          <div class="stat-info">
+            <span class="stat-label">SCORE</span>
+            <span id="score-display" class="stat-val">0</span>
+          </div>
+        </div>
+
+        <div class="score-card ticket-stat">
+          <span class="stat-icon">🎟️</span>
+          <div class="stat-info">
+            <span class="stat-label">TICKETS SOLD</span>
+            <span id="tickets-display" class="stat-val">0</span>
+          </div>
+        </div>
+
+        <div class="score-card customer-stat">
+          <span class="stat-icon">👥</span>
+          <div class="stat-info">
+            <span class="stat-label">CUSTOMERS LEFT</span>
+            <span id="customers-left-display" class="stat-val">10</span>
+          </div>
+        </div>
+
+        <div class="score-card lives-stat">
+          <span class="stat-icon">❤️</span>
+          <div class="stat-info">
+            <span class="stat-label">LIVES</span>
+            <div id="lives-display" class="lives-hearts" title="Player Lives">
+              <span class="heart active" data-index="1">❤️</span>
+              <span class="heart active" data-index="2">❤️</span>
+              <span class="heart active" data-index="3">❤️</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-card timer-stat">
+          <span class="stat-icon">⏱️</span>
+          <div class="stat-info">
+            <span class="stat-label">TIME</span>
+            <span id="timer-display" class="stat-val">00:00</span>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button id="btn-toggle-sound" class="btn-icon-only" title="Toggle Sound" aria-label="Toggle Sound">
+            <span id="sound-icon">🔊</span>
+          </button>
+          <button id="btn-home-exit" class="btn-icon-only" title="Exit to Home" aria-label="Exit to Home">
+            <span>🏠</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Stage: Ticket Counter Window & Question Card -->
+      <main class="game-stage">
+        <!-- Left: The Ticket Booth & Current Customer -->
+        <div class="booth-stage-panel">
+          <div class="counter-structure">
+            <div class="counter-canopy">
+              <span class="canopy-neon">★ DSA PREMIERE TICKET COUNTER ★</span>
+            </div>
+
+            <div class="counter-window-frame">
+              <!-- Customer Speech Dialogue -->
+              <div class="speech-bubble" id="customer-speech-bubble">
+                <span class="speech-quote" id="customer-dialogue">"Hello! I'd like a ticket, please answer my DSA challenge!"</span>
+                <span class="bubble-arrow"></span>
+              </div>
+
+              <!-- Customer Presentation Area -->
+              <div class="customer-active-area">
+                <div class="customer-card-active" id="active-customer-card">
+                  <div class="customer-avatar-halo">
+                    <span id="current-customer-avatar" class="customer-big-avatar">🧑</span>
+                    <span id="customer-mood-badge" class="customer-mood-badge" title="Customer Mood">😊</span>
+                  </div>
+                  <div class="customer-profile">
+                    <h3 id="current-customer-name" class="customer-name">Alex Smith</h3>
+                    <div class="movie-intent">
+                      <span class="movie-tag">Movie:</span>
+                      <span id="current-customer-movie" class="movie-title">The Matrix of Arrays</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Customer Anger Bar -->
+                <div class="anger-meter-box">
+                  <div class="anger-meter-header">
+                    <span class="anger-title">💢 Customer Patience / Anger</span>
+                    <span id="anger-percentage" class="anger-pct">0%</span>
+                  </div>
+                  <div class="anger-bar-track">
+                    <div id="anger-bar-fill" class="anger-bar-fill" style="width: 0%;"></div>
+                    <div class="anger-marker marker-50" title="50% Anger Warning">50%</div>
+                    <div class="anger-marker marker-100" title="100% Anger: Walkout">100%</div>
+                  </div>
+                  <div class="anger-meter-note" id="anger-status-text">Customer is calm &amp; eager to buy.</div>
+                </div>
+              </div>
+
+              <!-- Ticket Dispenser Machine -->
+              <div class="ticket-dispenser-module">
+                <div class="slot-opening">
+                  <div id="animated-ticket" class="ticket-slip">
+                    <div class="ticket-header">DSA CINEMA</div>
+                    <div class="ticket-body">
+                      <span class="ticket-admit">ADMIT 1</span>
+                      <span class="ticket-code">#TICK-OK</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="dispenser-plate">
+                  <span class="dispenser-light green" id="dispenser-status-light"></span>
+                  <span class="dispenser-label">TICKET DISPENSER</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: DSA Question & Multiple Choice Panel -->
+        <div class="question-stage-panel">
+          <div class="question-card" id="question-card">
+            <div class="question-header">
+              <div class="dsa-topic-badge" id="question-topic">Topic: Queue</div>
+              <div class="question-tracker">
+                Question <span id="q-number">1</span>
+              </div>
+            </div>
+
+            <div class="question-body">
+              <p id="question-text" class="question-text">
+                Which data structure follows the First-In, First-Out (FIFO) principle?
+              </p>
+            </div>
+
+            <!-- Options Grid -->
+            <div class="options-grid" id="options-container">
+              <button class="option-btn" data-index="0" aria-label="Option A">
+                <span class="opt-letter">A</span>
+                <span class="opt-text">Queue</span>
+              </button>
+              <button class="option-btn" data-index="1" aria-label="Option B">
+                <span class="opt-letter">B</span>
+                <span class="opt-text">Stack</span>
+              </button>
+              <button class="option-btn" data-index="2" aria-label="Option C">
+                <span class="opt-letter">C</span>
+                <span class="opt-text">Priority Queue</span>
+              </button>
+              <button class="option-btn" data-index="3" aria-label="Option D">
+                <span class="opt-letter">D</span>
+                <span class="opt-text">Binary Tree</span>
+              </button>
+            </div>
+
+            <!-- Feedback / Explanation Box -->
+            <div id="feedback-box" class="feedback-box hidden">
+              <div class="feedback-header">
+                <span id="feedback-icon" class="feedback-icon">✅</span>
+                <span id="feedback-title" class="feedback-title">Correct! +10 Points</span>
+              </div>
+              <p id="feedback-explanation" class="feedback-explanation">
+                A Queue works strictly on the FIFO (First In, First Out) principle where the element inserted first is served first.
+              </p>
+              <div class="feedback-action">
+                <span class="auto-proceed-pill">Serving customer...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom: Customer Queue (FIFO Demonstration) -->
+      <footer class="queue-visualization-section">
+        <div class="queue-section-header">
+          <div class="queue-title-wrap">
+            <h2 class="queue-heading">
+              <span class="queue-icon">👥</span>
+              <span>CUSTOMER QUEUE (FIFO ORDER)</span>
+            </h2>
+            <span class="queue-subtext">Front served first via <strong>dequeue()</strong>, new arrivals enter at rear via <strong>enqueue()</strong></span>
+          </div>
+
+          <div class="queue-operations-hud">
+            <div class="hud-pill">
+              <span class="pill-label">FRONT:</span>
+              <span id="hud-front-val" class="pill-val">Index 0</span>
+            </div>
+            <div class="hud-pill">
+              <span class="pill-label">REAR:</span>
+              <span id="hud-rear-val" class="pill-val">Index 9</span>
+            </div>
+            <div class="hud-pill">
+              <span class="pill-label">QUEUE SIZE:</span>
+              <span id="hud-size-val" class="pill-val">10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- The Visual Queue Strip -->
+        <div class="queue-track-container">
+          <div class="queue-direction-indicator service-point">
+            <span class="dir-icon">🚪</span>
+            <span class="dir-text">COUNTER WINDOW<br><strong>(DEQUEUE HERE)</strong></span>
+          </div>
+
+          <div id="queue-display-strip" class="queue-display-strip" role="list" aria-label="Customer queue">
+            <!-- Dynamically populated with customer queue cards -->
+          </div>
+
+          <div class="queue-direction-indicator entrance-point">
+            <span class="dir-icon">➡️</span>
+            <span class="dir-text">QUEUE ENTRANCE<br><strong>(ENQUEUE HERE)</strong></span>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==============================================
+         MODAL: HOW TO PLAY
+         ============================================== -->
+    <div id="modal-how-to-play" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="htp-title">
+      <div class="modal-card">
+        <button id="btn-close-htp" class="modal-close-btn" aria-label="Close modal">&times;</button>
+        <div class="modal-header">
+          <span class="modal-badge">DSA PROJECT GUIDE</span>
+          <h2 id="htp-title" class="modal-title">How To Play &amp; DSA Concepts</h2>
+        </div>
+        <div class="modal-body custom-scrollbar">
+          <div class="guide-section">
+            <h3 class="guide-subtitle">🎬 The Story</h3>
+            <p>
+              You are the chief ticket master at the Grand DSA Cinema! Customers are lined up in a strict <strong>First-In, First-Out (FIFO) Queue</strong>. Each customer will purchase their cinema ticket only if you answer their Data Structures &amp; Algorithms multiple choice question correctly!
+            </p>
+          </div>
+
+          <div class="guide-section">
+            <h3 class="guide-subtitle">📐 Queue Data Structure Mechanics</h3>
+            <ul class="guide-list">
+              <li>
+                <strong>FIFO (First-In, First-Out):</strong> The customer who arrives first is at the <code>FRONT</code> of the queue and must be served first.
+              </li>
+              <li>
+                <strong>dequeue():</strong> When a customer is successfully served (or leaves due to anger), they are removed from the <code>FRONT</code>.
+              </li>
+              <li>
+                <strong>enqueue():</strong> Any new incoming customer joins at the <code>REAR</code> of the queue.
+              </li>
+              <li>
+                <strong>peek():</strong> The counter examines the customer currently standing at the <code>FRONT</code> without removing them prematurely.
+              </li>
+            </ul>
+          </div>
+
+          <div class="guide-section">
+            <h3 class="guide-subtitle">⚖️ Game Rules &amp; Scoring</h3>
+            <div class="rules-grid">
+              <div class="rule-box rule-correct">
+                <span class="rule-icon">✅</span>
+                <h4>Correct Answer</h4>
+                <p><strong>+10 Points</strong>, ticket printed, customer is served happily and leaves via <code>dequeue()</code>.</p>
+              </div>
+              <div class="rule-box rule-wrong">
+                <span class="rule-icon">💢</span>
+                <h4>Wrong Answer</h4>
+                <p>Customer Anger rises by <strong>50%</strong>. If anger reaches <strong>100%</strong>, the customer storms off, you lose <strong>1 Life (❤️)</strong>, and they are dequeued.</p>
+              </div>
+              <div class="rule-box rule-win">
+                <span class="rule-icon">🏆</span>
+                <h4>Victory Condition</h4>
+                <p>Serve all customers in the queue while preserving at least one of your <strong>3 lives</strong>!</p>
+              </div>
+              <div class="rule-box rule-lose">
+                <span class="rule-icon">💀</span>
+                <h4>Game Over Condition</h4>
+                <p>If you lose all <strong>3 lives</strong>, the ticket counter shuts down!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-start-from-modal" class="btn btn-primary btn-sparkle">
+            <span>READY TO PLAY!</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL: GAME OVER
+         ============================================== -->
+    <div id="modal-game-over" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+      <div class="modal-card modal-game-over-card">
+        <div class="game-over-sign">
+          <span class="skull-icon">💀</span>
+          <h2 id="game-over-title" class="game-over-title">GAME OVER</h2>
+          <span class="game-over-subtitle">The Ticket Booth Has Closed!</span>
+        </div>
+
+        <p class="game-over-desc">
+          You lost all 3 lives! Angry customers protested outside the theater box office.
+        </p>
+
+        <div class="final-stats-grid">
+          <div class="final-stat-card">
+            <span class="final-stat-label">Final Score</span>
+            <span id="go-final-score" class="final-stat-val gold-text">0</span>
+          </div>
+          <div class="final-stat-card">
+            <span class="final-stat-label">Tickets Sold</span>
+            <span id="go-tickets-sold" class="final-stat-val">0</span>
+          </div>
+          <div class="final-stat-card">
+            <span class="final-stat-label">Customers Left</span>
+            <span id="go-customers-left" class="final-stat-val">0</span>
+          </div>
+          <div class="final-stat-card">
+            <span class="final-stat-label">Time Elapsed</span>
+            <span id="go-time-elapsed" class="final-stat-val">00:00</span>
+          </div>
+        </div>
+
+        <div class="modal-footer centered">
+          <button id="btn-restart-go" class="btn btn-primary btn-sparkle">
+            <span class="btn-icon">🔄</span>
+            <span class="btn-text">RESTART GAME</span>
+          </button>
+          <button id="btn-home-go" class="btn btn-secondary">
+            <span class="btn-icon">🏠</span>
+            <span class="btn-text">MAIN MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         MODAL: VICTORY
+         ============================================== -->
+    <div id="modal-victory" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="modal-card modal-victory-card">
+        <div class="victory-sign">
+          <span class="trophy-icon">🏆</span>
+          <h2 id="victory-title" class="victory-title gold-text">YOU WIN!</h2>
+          <span class="victory-subtitle">Master DSA Ticket Seller</span>
+        </div>
+
+        <p class="victory-desc">
+          Outstanding job! All customers in the FIFO queue were served, tickets were printed, and the theater show was a colossal success!
+        </p>
+
+        <div class="final-stats-grid">
+          <div class="final-stat-card">
+            <span class="final-stat-label">Total Score</span>
+            <span id="vic-final-score" class="final-stat-val gold-text">100</span>
+          </div>
+          <div class="final-stat-card">
+            <span class="final-stat-label">Tickets Sold</span>
+            <span id="vic-tickets-sold" class="final-stat-val">10</span>
+          </div>
+          <div class="final-stat-card">
+            <span class="final-stat-label">Lives Remaining</span>
+            <span id="vic-lives-left" class="final-stat-val">❤️❤️❤️</span>
+          </div>
+          <div class="final-stat-card">
+            <span class="final-stat-label">Time Taken</span>
+            <span id="vic-time-elapsed" class="final-stat-val">01:45</span>
+          </div>
+        </div>
+
+        <div class="dsa-badge-cert">
+          <span class="cert-icon">🎓</span>
+          <span class="cert-text">Certified FIFO Queue Practitioner</span>
+        </div>
+
+        <div class="modal-footer centered">
+          <button id="btn-restart-vic" class="btn btn-primary btn-sparkle">
+            <span class="btn-icon">🎬</span>
+            <span class="btn-text">PLAY AGAIN</span>
+          </button>
+          <button id="btn-home-vic" class="btn btn-secondary">
+            <span class="btn-icon">🏠</span>
+            <span class="btn-text">MAIN MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
